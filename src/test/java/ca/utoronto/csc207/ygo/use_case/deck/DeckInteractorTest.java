@@ -122,6 +122,54 @@ class DeckInteractorTest {
         assertTrue(fixture.store.decks.isEmpty());
     }
 
+    @Test
+    void listReportsSavedDecksWithoutChangingTheDraft() {
+        Fixture fixture = new Fixture();
+        Deck deck = deckWith(CARD, 2);
+        fixture.store.decks.put(deck.id(), deck);
+
+        fixture.interactor.execute(DeckRequest.list());
+
+        assertEquals(DeckRequest.Action.LIST, fixture.output.result.action());
+        assertTrue(fixture.output.result.draft().isEmpty());
+        assertEquals(Map.of(deck.id(), deck), fixture.output.result.savedDecks().orElseThrow());
+    }
+
+    @Test
+    void rejectsKeepingMoreThan999Copies() {
+        Fixture fixture = new Fixture();
+        Deck draft = deckWith(CARD, 999);
+        fixture.interactor.execute(DeckRequest.add(draft, CARD, 1));
+        assertEquals("A card cannot have more than 999 copies.", fixture.output.error);
+        assertEquals(999, draft.totalCopies());
+    }
+
+    @Test
+    void reportsMissingInputs() {
+        Fixture fixture = new Fixture();
+        fixture.interactor.execute(null);
+        assertEquals("Request is missing.", fixture.output.error);
+        fixture.interactor.execute(DeckRequest.open(null));
+        assertEquals("Choose a deck to open.", fixture.output.error);
+        fixture.interactor.execute(DeckRequest.add(deckWith(CARD, 1), null, 1));
+        assertEquals("Choose a card to add.", fixture.output.error);
+        fixture.interactor.execute(DeckRequest.add(null, CARD, 1));
+        assertEquals("No deck is currently open.", fixture.output.error);
+    }
+
+    @Test
+    void rejectsInvalidEdits() {
+        Fixture fixture = new Fixture();
+        Deck draft = deckWith(CARD, 2);
+        fixture.interactor.execute(DeckRequest.set(draft, 999, 1));
+        assertEquals("That card is not in the deck.", fixture.output.error);
+        fixture.interactor.execute(DeckRequest.set(draft, CARD.id(), 0));
+        assertEquals("Quantity must be between 1 and 999.", fixture.output.error);
+        fixture.interactor.execute(DeckRequest.remove(draft, 999));
+        assertEquals("That card is not in the deck.", fixture.output.error);
+        assertEquals(2, draft.totalCopies());
+    }
+
     private static Deck deckWith(Card card, int quantity) {
         Map<Long, DeckEntry> entries = new LinkedHashMap<>();
         entries.put(card.id(), new DeckEntry(card, quantity));

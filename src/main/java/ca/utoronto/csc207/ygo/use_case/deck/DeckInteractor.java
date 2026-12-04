@@ -159,8 +159,6 @@ public final class DeckInteractor implements DeckInputBoundary {
                     break;
                 }
 
-                default:
-                    presenter.presentError("Unsupported deck action.");
             }
         } catch (DataAccessException e) {
             presenter.presentError(

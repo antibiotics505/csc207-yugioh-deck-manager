@@ -200,4 +200,76 @@ class CollectionInteractorTest {
         assertEquals(5, saved.get(card.id()).quantity());
         assertEquals(1, errors.size());
     }
+
+    @Test
+    void invalidChangesDoNotSave() {
+        Card card = new Card(1, "Test Card", "Monster", "", null, null, null);
+        Map<Long, CollectionEntry> saved = Map.of(card.id(), new CollectionEntry(card, 999));
+        CollectionStore store = new CollectionStore() {
+            @Override
+            public Map<Long, CollectionEntry> load() {
+                return saved;
+            }
+
+            @Override
+            public void save(Map<Long, CollectionEntry> entries) {
+                fail("Invalid changes must not save.");
+            }
+        };
+        java.util.List<String> errors = new java.util.ArrayList<>();
+        CollectionInteractor interactor = new CollectionInteractor(store, errorRecorder(errors));
+
+        interactor.execute(CollectionRequest.add(null, 1));
+        interactor.execute(CollectionRequest.add(card, 0));
+        interactor.execute(CollectionRequest.add(card, 1));
+        interactor.execute(CollectionRequest.set(card.id(), 0));
+        interactor.execute(CollectionRequest.set(2, 1));
+        interactor.execute(CollectionRequest.remove(2));
+
+        assertEquals(java.util.List.of("Select a catalog card first.",
+                "Quantity must be between 1 and 999.", "Total owned copies cannot exceed 999.",
+                "Quantity must be between 1 and 999.", "Card is not in the collection.",
+                "Card is not in the collection."), errors);
+        assertEquals(999, saved.get(card.id()).quantity());
+    }
+
+    @Test
+    void reportsWhenCollectionCannotBeLoaded() {
+        Card card = new Card(1, "Test Card", "Monster", "", null, null, null);
+        CollectionStore store = new CollectionStore() {
+            @Override
+            public Map<Long, CollectionEntry> load() throws DataAccessException {
+                throw new DataAccessException("Simulated load failure.");
+            }
+
+            @Override
+            public void save(Map<Long, CollectionEntry> entries) {
+                fail("A failed load must not save.");
+            }
+        };
+        java.util.List<String> errors = new java.util.ArrayList<>();
+        CollectionInteractor interactor = new CollectionInteractor(store, errorRecorder(errors));
+
+        interactor.execute(CollectionRequest.load());
+        interactor.execute(CollectionRequest.add(card, 1));
+        interactor.execute(CollectionRequest.remove(card.id()));
+
+        assertEquals(java.util.List.of("Could not load the collection.",
+                "Could not read or save the collection.",
+                "Could not read or save the collection."), errors);
+    }
+
+    private static CollectionOutputBoundary errorRecorder(java.util.List<String> errors) {
+        return new CollectionOutputBoundary() {
+            @Override
+            public void present(CollectionResult result) {
+                fail("This request should report an error.");
+            }
+
+            @Override
+            public void presentError(String message) {
+                errors.add(message);
+            }
+        };
+    }
 }

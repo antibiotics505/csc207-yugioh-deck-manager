@@ -27,9 +27,6 @@ public class CollectionInteractor implements CollectionInputBoundary {
             removeCard(request.cardId());
             return;
         }
-        if (request.action() != CollectionRequest.Action.ADD) {
-            return;
-        }
 
         if (request.card() == null) {
             output.presentError("Select a catalog card first.");

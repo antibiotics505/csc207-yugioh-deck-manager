@@ -4,7 +4,7 @@ CSC207 Fall 2026 team project. This Java Swing desktop application helps players
 
 ## Current status
 
-The Catalog tab searches YGOPRODeck by card name and shows details and a card image when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Thumbnails are saved locally after the first download.
+The Catalog tab searches YGOPRODeck by card name and shows details and a card image when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Thumbnails are saved locally after the first download. The Decks tab saves named decks between runs. The Collection interactor has unit tests. Its Swing actions and file store still need to be connected.
 
 ## Build and launch
 
