@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -28,6 +29,9 @@ class SearchInteractorTest {
         interactor.execute(new SearchRequest(" Sample "));
 
         assertSame(matches, output.result);
+        assertEquals(List.of(card), output.result.cards());
+        assertFalse(output.result.cached());
+        assertEquals(card.imageUrl(), output.result.cards().get(0).imageUrl());
         assertNull(output.error);
     }
 
