@@ -4,7 +4,7 @@ CSC207 Fall 2026 team project. This Java Swing desktop application helps players
 
 ## Current status
 
-The Catalog tab searches YGOPRODeck by card name and shows details and a card image when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Thumbnails are saved locally after the first download. The Decks tab saves named decks between runs. The Collection interactor has unit tests. Its Swing actions and file store still need to be connected.
+The Catalog tab searches YGOPRODeck by card name and shows details and a card image when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Thumbnails are saved locally after the first download. The Decks tab saves named decks between runs. The Collection tab saves owned quantities between runs. Select a catalog result and use Add to Collection or Add to Deck to add one copy and open the destination tab. Add to Deck starts an unsaved draft when no deck is open.
 
 ## Build and launch
 
@@ -15,7 +15,7 @@ mvn clean verify
 java -jar target/yugioh-deck-manager-0.1.0-SNAPSHOT.jar
 ```
 
-The default build opens no window and makes no API calls. Add JUnit 5 feature tests under `src/test/java` and keep the live API smoke check separate from the normal test suite. Set up JaCoCo when the team starts collecting coverage.
+The default build opens no window and makes no API calls. Add JUnit 5 feature tests under `src/test/java` and keep the live API smoke check separate from the normal test suite. The Maven validate phase runs the course’s Checkstyle 10.26.1 Google rules on production code. Run `mvn validate` to check style or `mvn spotless:apply` to apply the course formatter.
 
 ## MVP ownership
 
@@ -70,14 +70,20 @@ Quantities are 1–999 per entry. Empty decks are valid. For CREATE, use an init
 
 | Package | Contract |
 | --- | --- |
-| `use_case.search` | `SearchInputBoundary`, `SearchOutputBoundary`, `SearchRequest`, `SearchResult`, `CardCatalog.search(query, limit)`. The result contains immutable rows and a cache flag so the presenter can label offline results. |
-| `use_case.collection` | `CollectionInputBoundary`, `CollectionOutputBoundary`, `CollectionRequest`, `CollectionResult`, `CollectionStore.load/save`. Use LOAD, ADD, SET and REMOVE. |
-| `use_case.deck` | `DeckInputBoundary`, `DeckOutputBoundary`, `DeckRequest`, `DeckResult`, `DeckStore.loadAll/saveAll`. Use LIST, OPEN, CREATE, ADD, SET, REMOVE and SAVE. |
-| `interface_adapter` | `SelectedCardModel` is the shared catalog selection. The catalog publishes it on the Event Dispatch Thread. Collection and Decks capture it when Add is clicked. |
+| `usecase.search` | `SearchInputBoundary`, `SearchOutputBoundary`, `SearchRequest`, `SearchResult`, `CardCatalog.search(query, limit)`. The result contains immutable rows and a cache flag so the presenter can label offline results. |
+| `usecase.collection` | `CollectionInputBoundary`, `CollectionOutputBoundary`, `CollectionRequest`, `CollectionResult`, `CollectionStore.load/save`. Use LOAD, ADD, SET and REMOVE. |
+| `usecase.deck` | `DeckInputBoundary`, `DeckOutputBoundary`, `DeckRequest`, `DeckResult`, `DeckStore.loadAll/saveAll`. Use LIST, OPEN, CREATE, ADD, SET, REMOVE and SAVE. |
+| `interfaceadapter` | `SelectedCardModel` is the shared catalog selection. The catalog publishes it on the Event Dispatch Thread. Collection and Decks capture it when Add is clicked. |
 
 Input boundaries accept request data. Interactors report one result or one error through the output boundary. File and API adapters translate expected failures to `DataAccessException`. Put HTTP and file I/O off the Swing Event Dispatch Thread and publish view-model updates back on that thread. Use `app.Main` as the composition root for wiring concrete classes. Keep Swing, JSON and HTTP types out of the entity and use case packages.
 
 For DeckResult, LIST sends the saved map and leaves the draft unchanged. OPEN, CREATE and edit actions send the active draft and leave the saved map unchanged. SAVE sends the committed draft and refreshed saved map. An empty saved map is a real result and clears the saved list.
+
+## Catalog architecture
+
+The Catalog panel sends the search field to the Search Controller. The Controller creates the input request and calls the Search Interactor through its input boundary. The Interactor uses the catalog gateway and sends results through its output boundary to the Search Presenter. The Presenter updates the Search View Model, and the panel renders its cards and status on the Swing event dispatch thread.
+
+The panel uses the card image loader interface for thumbnails. Main supplies the file-backed YGOPRODeck adapter. Selecting and resizing a thumbnail stays outside the search use case.
 
 ## External API
 
