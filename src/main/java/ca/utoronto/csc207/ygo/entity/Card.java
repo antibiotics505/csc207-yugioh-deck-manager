@@ -12,9 +12,15 @@ public final class Card {
     private final Integer attack;
     private final Integer defense;
     private final Integer level;
+    private final String imageUrl;
 
     public Card(long id, String name, String type, String description,
                 Integer attack, Integer defense, Integer level) {
+        this(id, name, type, description, attack, defense, level, "");
+    }
+
+    public Card(long id, String name, String type, String description,
+                Integer attack, Integer defense, Integer level, String imageUrl) {
         if (id <= 0) {
             throw new IllegalArgumentException("Card ID must be positive.");
         }
@@ -25,6 +31,7 @@ public final class Card {
         this.attack = attack;
         this.defense = defense;
         this.level = level;
+        this.imageUrl = Objects.requireNonNull(imageUrl, "imageUrl");
     }
 
     public long id() { return id; }
@@ -34,6 +41,8 @@ public final class Card {
     public OptionalInt attack() { return optional(attack); }
     public OptionalInt defense() { return optional(defense); }
     public OptionalInt level() { return optional(level); }
+
+    public String imageUrl() { return imageUrl; }
 
     private static String requiredText(String value, String field) {
         String text = Objects.requireNonNull(value, field).strip();

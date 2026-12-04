@@ -4,7 +4,7 @@ CSC207 Fall 2026 team project. This Java Swing desktop application helps players
 
 ## Current status
 
-The Catalog tab searches YGOPRODeck by card name and shows details when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Card images, cache persistence, Collection and Deck features remain pending.
+The Catalog tab searches YGOPRODeck by card name and shows details and a card image when you select a result. Try `dark magician` or `NoSuchCatalogCard928315`. Thumbnails are saved locally after the first download.
 
 ## Build and launch
 
@@ -83,7 +83,7 @@ For DeckResult, LIST sends the saved map and leaves the draft unchanged. OPEN, C
 
 [YGOPRODeck API v7 documentation](https://ygoprodeck.com/api-guide/)
 
-The catalog calls `GET https://db.ygoprodeck.com/api/v7/cardinfo.php` with an encoded `fname`, `num=25` and `offset=0`. Parse `id`, `name`, `type` and `desc`, and keep missing combat stats optional. Metadata caching and local thumbnails are planned.
+The catalog calls `GET https://db.ygoprodeck.com/api/v7/cardinfo.php` with an encoded `fname`, `num=25` and `offset=0`. Parse `id`, `name`, `type` and `desc`, and keep missing combat stats optional. The catalog uses the first artwork thumbnail provided by the API. Thumbnails are stored in `~/.csc207-ygo/card-images/` and reused on later selections.
 
 A confirmed no-match shows an empty result. Network and API errors display an error message.
 

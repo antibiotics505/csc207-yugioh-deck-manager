@@ -59,9 +59,15 @@ public final class YgoProDeckCatalog implements CardCatalog {
             JSONObject item = data.getJSONObject(index);
             cards.add(new Card(item.getLong("id"), item.getString("name"),
                     item.getString("type"), item.getString("desc"),
-                    optionalInt(item, "atk"), optionalInt(item, "def"), optionalInt(item, "level")));
+                    optionalInt(item, "atk"), optionalInt(item, "def"), optionalInt(item, "level"), thumbnailUrl(item)));
         }
         return new SearchResult(cards, false);
+    }
+
+    private static String thumbnailUrl(JSONObject item) {
+        JSONArray images = item.optJSONArray("card_images");
+        JSONObject first = images == null ? null : images.optJSONObject(0);
+        return first == null ? "" : first.optString("image_url_small");
     }
 
     private static Integer optionalInt(JSONObject item, String key) {

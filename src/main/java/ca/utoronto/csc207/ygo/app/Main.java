@@ -1,5 +1,6 @@
 package ca.utoronto.csc207.ygo.app;
 
+import ca.utoronto.csc207.ygo.data_access.CardImages;
 import ca.utoronto.csc207.ygo.data_access.YgoProDeckCatalog;
 import ca.utoronto.csc207.ygo.use_case.search.SearchInteractor;
 import ca.utoronto.csc207.ygo.interface_adapter.SelectedCardModel;
@@ -11,6 +12,7 @@ import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import java.awt.Dimension;
+import java.nio.file.Path;
 import ca.utoronto.csc207.ygo.data_access.DeckStore;
 import ca.utoronto.csc207.ygo.interface_adapter.DeckController;
 import ca.utoronto.csc207.ygo.interface_adapter.DeckPresenter;
@@ -50,7 +52,8 @@ public final class Main {
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        CatalogPanel catalog = new CatalogPanel(selection);
+        Path imageCache = Path.of(System.getProperty("user.home"), ".csc207-ygo", "card-images");
+        CatalogPanel catalog = new CatalogPanel(selection, new CardImages(imageCache));
         catalog.connectSearch(new SearchInteractor(new YgoProDeckCatalog(), catalog));
         tabs.addTab("Catalog", catalog);
         tabs.addTab("Collection", new CollectionPanel(selection));
