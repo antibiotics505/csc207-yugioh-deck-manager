@@ -10,10 +10,13 @@ import ca.utoronto.csc207.ygo.usecase.collection.CollectionRequest;
 import ca.utoronto.csc207.ygo.usecase.collection.CollectionResult;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.IntFunction;
 import javax.swing.JButton;
+import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -59,6 +62,8 @@ public final class CollectionPanel extends JPanel {
         });
     controls.add(selected);
     JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, Quantity.MIN, Quantity.MAX, 1));
+    JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) quantity.getEditor();
+    editor.getTextField().setFocusLostBehavior(JFormattedTextField.PERSIST);
     JLabel quantityLabel = new JLabel("Quantity");
     quantityLabel.setLabelFor(quantity);
     controls.add(quantityLabel);
@@ -74,9 +79,11 @@ public final class CollectionPanel extends JPanel {
             selection
                 .selectedCard()
                 .ifPresent(
-                    card -> run(CollectionRequest.add(card, (Integer) quantity.getValue()))));
+                    card ->
+                        runWithQuantity(quantity, amount -> CollectionRequest.add(card, amount))));
     set.addActionListener(
-        event -> run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue())));
+        event ->
+            runWithQuantity(quantity, amount -> CollectionRequest.set(selectedRowId(), amount)));
     remove.addActionListener(event -> run(CollectionRequest.remove(selectedRowId())));
     presenter.addListener(
         event ->
@@ -98,6 +105,15 @@ public final class CollectionPanel extends JPanel {
   /** Adds one copy of a card selected in the catalog. */
   public void addFromCatalog(Card card) {
     run(CollectionRequest.add(card, 1));
+  }
+
+  private void runWithQuantity(JSpinner quantity, IntFunction<CollectionRequest> request) {
+    try {
+      quantity.commitEdit();
+      run(request.apply((Integer) quantity.getValue()));
+    } catch (ParseException exception) {
+      status.setText("Enter a whole-number quantity between 1 and 999.");
+    }
   }
 
   private void run(CollectionRequest request) {
