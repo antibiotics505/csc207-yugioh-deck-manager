@@ -89,15 +89,11 @@ public final class Main {
                 new JsonCollectionStore(dataDirectory.resolve("collection.json")),
                 collectionPresenter),
             collectionPresenter);
-    DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
-    catalog.connectCardActions(
+    final DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
+    catalog.connectCollectionAction(
         card -> {
           collection.addFromCatalog(card);
           tabs.setSelectedComponent(collection);
-        },
-        card -> {
-          decks.addFromCatalog(card);
-          tabs.setSelectedComponent(decks);
         });
     tabs.addTab("Catalog", catalog);
     tabs.addTab("Collection", collection);
