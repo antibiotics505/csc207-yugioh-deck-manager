@@ -34,19 +34,19 @@ public final class CollectionPanel extends JPanel {
   private final JLabel status = new JLabel(" ");
   private final List<CollectionEntry> rows = new ArrayList<>();
   private final DefaultTableModel tableModel =
-      new DefaultTableModel(new String[] {"Card", "Owned copies"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-          return false;
-        }
-      };
+          new DefaultTableModel(new String[]{"Card", "Owned copies"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+              return false;
+            }
+          };
   private final JTable entries = new JTable(tableModel);
   private boolean busy;
 
   public CollectionPanel(
-      CollectionInputBoundary input,
-      CollectionPresenter presenter,
-      AddToDeckDialog addToDeckDialog) {
+          CollectionInputBoundary input,
+          CollectionPresenter presenter,
+          AddToDeckDialog addToDeckDialog) {
     super(new BorderLayout(8, 8));
     this.input = input;
     JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING));
@@ -61,30 +61,30 @@ public final class CollectionPanel extends JPanel {
     entries.getSelectionModel().addListSelectionListener(event -> updateButtons());
 
     set.addActionListener(
-        event -> {
-          if (!commitQuantityEdit(quantity)) {
-            return;
-          }
-          run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue()));
-        });
+            event -> {
+              if (!commitQuantityEdit(quantity)) {
+                return;
+              }
+              run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue()));
+            });
     remove.addActionListener(event -> run(CollectionRequest.remove(selectedRowId())));
     addToDeck.addActionListener(
-        event -> {
-          int row = entries.getSelectedRow();
-          if (row >= 0 && addToDeckDialog.show(this, rows.get(row).card())) {
-            status.setText("Added one copy to the deck.");
-          }
-        });
+            event -> {
+              int row = entries.getSelectedRow();
+              if (row >= 0 && addToDeckDialog.show(this, rows.get(row).card())) {
+                status.setText("Added one copy to the deck.");
+              }
+            });
     presenter.addListener(
-        event ->
-            SwingUtilities.invokeLater(
-                () -> {
-                  if ("entries".equals(event.getPropertyName())) {
-                    showEntries((CollectionResult) event.getNewValue());
-                  } else {
-                    status.setText((String) event.getNewValue());
-                  }
-                }));
+            event ->
+                    SwingUtilities.invokeLater(
+                            () -> {
+                              if ("entries".equals(event.getPropertyName())) {
+                                showEntries((CollectionResult) event.getNewValue());
+                              } else {
+                                status.setText((String) event.getNewValue());
+                              }
+                            }));
 
     add(controls, BorderLayout.NORTH);
     add(new JScrollPane(entries), BorderLayout.CENTER);
@@ -95,7 +95,9 @@ public final class CollectionPanel extends JPanel {
     run(CollectionRequest.load());
   }
 
-  /** Adds one copy of a card selected in the catalog. */
+  /**
+   * Adds one copy of a card selected in the catalog.
+   */
   public void addFromCatalog(Card card) {
     run(CollectionRequest.add(card, 1));
   }
@@ -137,7 +139,7 @@ public final class CollectionPanel extends JPanel {
     rows.addAll(result.entries().values());
     tableModel.setRowCount(0);
     for (CollectionEntry entry : rows) {
-      tableModel.addRow(new Object[] {entry.card().name(), entry.quantity()});
+      tableModel.addRow(new Object[]{entry.card().name(), entry.quantity()});
     }
     status.setText(rows.isEmpty() ? "Collection is empty." : rows.size() + " distinct card(s).");
   }
@@ -158,8 +160,9 @@ public final class CollectionPanel extends JPanel {
       return true;
     } catch (ParseException exception) {
       status.setText(
-          "Enter a whole number between " + Quantity.MIN + " and " + Quantity.MAX + ".");
+              "Enter a whole number between " + Quantity.MIN + " and " + Quantity.MAX + ".");
       quantity.requestFocusInWindow();
       return false;
     }
   }
+}

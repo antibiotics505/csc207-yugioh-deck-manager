@@ -1,22 +1,22 @@
 package ca.utoronto.csc207.ygo.view;
 
-import ca.utoronto.csc207.ygo.entity.Card;
 import ca.utoronto.csc207.ygo.entity.Deck;
 import ca.utoronto.csc207.ygo.entity.DeckEntry;
 import ca.utoronto.csc207.ygo.entity.Quantity;
 import ca.utoronto.csc207.ygo.interfaceadapter.DeckController;
 import ca.utoronto.csc207.ygo.interfaceadapter.DeckViewModel;
-import ca.utoronto.csc207.ygo.interfaceadapter.SelectedCardModel;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -24,13 +24,13 @@ import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.AbstractTableModel;
 
 /** Displays and edits one named deck draft at a time. */
 public final class DeckPanel extends JPanel {
-  private final SelectedCardModel selection;
   private final DeckViewModel viewModel;
   private final DeckController controller;
 
@@ -38,18 +38,14 @@ public final class DeckPanel extends JPanel {
   private final JTextField deckName = new JTextField(18);
   private final JSpinner quantity =
       new JSpinner(new SpinnerNumberModel(1, Quantity.MIN, Quantity.MAX, 1));
-  private final JLabel selectedCardLabel = new JLabel();
   private final JLabel status = new JLabel("No deck open");
   private final DeckTableModel tableModel = new DeckTableModel();
   private final JTable entries = new JTable(tableModel);
-  private JButton addButton;
   private Deck displayedDraft;
   private boolean updatingSavedDecks;
 
-  public DeckPanel(
-      SelectedCardModel selection, DeckViewModel viewModel, DeckController controller) {
+  public DeckPanel(DeckViewModel viewModel, DeckController controller) {
     super(new BorderLayout(8, 8));
-    this.selection = selection;
     this.viewModel = viewModel;
     this.controller = controller;
 
@@ -69,17 +65,26 @@ public final class DeckPanel extends JPanel {
     controls.add(deckControls);
 
     JPanel entryControls = new JPanel(new FlowLayout(FlowLayout.LEADING));
-    selectedCardLabel.setText(selectionText());
-    entryControls.add(selectedCardLabel);
-    entryControls.add(new JLabel("Quantity"));
+    JLabel quantityLabel = new JLabel("Quantity");
+    quantityLabel.setLabelFor(quantity);
+    entryControls.add(quantityLabel);
     entryControls.add(quantity);
+    JFormattedTextField quantityField =
+        ((JSpinner.DefaultEditor) quantity.getEditor()).getTextField();
+    quantityField.setFocusLostBehavior(JFormattedTextField.PERSIST);
 
-    JButton add = new JButton("Add");
-    addButton = add;
-    add.setEnabled(false);
     JButton set = new JButton("Set");
     JButton remove = new JButton("Remove");
-    entryControls.add(add);
+    set.setEnabled(false);
+    remove.setEnabled(false);
+    entries.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    entries.getSelectionModel().addListSelectionListener(
+        event -> {
+          boolean hasSelection = entries.getSelectedRow() >= 0;
+          set.setEnabled(hasSelection);
+          remove.setEnabled(hasSelection);
+        });
+
     entryControls.add(set);
     entryControls.add(remove);
     controls.add(entryControls);
@@ -114,24 +119,19 @@ public final class DeckPanel extends JPanel {
                 .currentDraft()
                 .ifPresent(draft -> controller.saveDeck(draft, deckName.getText())));
 
-    add.addActionListener(
-        event -> {
-          Card card = selection.selectedCard().orElse(null);
-          if (card == null) {
-            showError("Select a card from the catalog first.");
-            return;
-          }
-
-          viewModel
-              .currentDraft()
-              .ifPresent(draft -> controller.addCard(draft, card, (Integer) quantity.getValue()));
-        });
-
     set.addActionListener(
         event -> {
           int row = entries.getSelectedRow();
           if (row < 0) {
-            showError("Select a card in the deck table first.");
+            return;
+          }
+
+          try {
+            quantity.commitEdit();
+          } catch (ParseException exception) {
+            status.setText(
+                "Enter a whole number between " + Quantity.MIN + " and " + Quantity.MAX + ".");
+            quantityField.requestFocusInWindow();
             return;
           }
 
@@ -149,7 +149,6 @@ public final class DeckPanel extends JPanel {
         event -> {
           int row = entries.getSelectedRow();
           if (row < 0) {
-            showError("Select a card in the deck table first.");
             return;
           }
 
@@ -161,8 +160,6 @@ public final class DeckPanel extends JPanel {
                     controller.removeCard(draft, entry.card().id());
                   });
         });
-
-    selection.addSelectionListener(event -> selectedCardLabel.setText(selectionText()));
 
     viewModel.addPropertyChangeListener(this::viewModelChanged);
 
@@ -240,12 +237,10 @@ public final class DeckPanel extends JPanel {
     if (draft == null) {
       deckName.setText("");
       tableModel.setEntries(List.of());
-      addButton.setEnabled(false);
       status.setText("Create or open a deck first.");
       return;
     }
 
-    addButton.setEnabled(true);
     if (previous == null
         || !previous.id().equals(draft.id())
         || !previous.name().equals(draft.name())) {
@@ -278,10 +273,6 @@ public final class DeckPanel extends JPanel {
     } finally {
       updatingSavedDecks = false;
     }
-  }
-
-  private String selectionText() {
-    return selection.selectedCard().map(Card::name).orElse("No catalog card selected");
   }
 
   private void showError(String message) {
