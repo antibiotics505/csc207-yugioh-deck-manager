@@ -83,7 +83,7 @@ public final class Main {
             searchController,
             searchViewModel);
     CollectionPresenter collectionPresenter = new CollectionPresenter();
-    DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
+    DeckPanel decks = new DeckPanel(deckViewModel, deckController);
     CollectionPanel collection =
         new CollectionPanel(
             new CollectionInteractor(
