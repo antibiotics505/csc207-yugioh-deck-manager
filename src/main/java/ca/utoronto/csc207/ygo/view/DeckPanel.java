@@ -199,14 +199,6 @@ public final class DeckPanel extends JPanel {
     return false;
   }
 
-  /** Adds one selected catalog card, opening a new draft if needed. */
-  public void addFromCatalog(Card card) {
-    if (viewModel.currentDraft().isEmpty()) {
-      controller.createDeck();
-    }
-    viewModel.currentDraft().ifPresent(draft -> controller.addCard(draft, card, 1));
-  }
-
   private void viewModelChanged(PropertyChangeEvent event) {
     Runnable update =
         () -> {
