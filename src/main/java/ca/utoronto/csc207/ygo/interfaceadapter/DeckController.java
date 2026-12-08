@@ -1,5 +1,6 @@
 package ca.utoronto.csc207.ygo.interfaceadapter;
 
+import ca.utoronto.csc207.ygo.entity.Card;
 import ca.utoronto.csc207.ygo.usecase.deck.DeckInputBoundary;
 import ca.utoronto.csc207.ygo.usecase.deck.DeckRequest;
 import java.util.UUID;
@@ -8,7 +9,6 @@ import java.util.UUID;
 public final class DeckController {
   private final DeckInputBoundary interactor;
 
-  /** Receives the entry point for deck operations. */
   public DeckController(DeckInputBoundary interactor) {
     this.interactor = interactor;
   }
@@ -34,6 +34,14 @@ public final class DeckController {
       ca.utoronto.csc207.ygo.entity.Card card,
       int quantity) {
     interactor.execute(DeckRequest.add(draft, card, quantity));
+  }
+
+  public void addToSavedDeck(Card card, UUID deckId) {
+    interactor.execute(DeckRequest.addToSaved(card, deckId));
+  }
+
+  public void addToNewDeck(Card card, String name) {
+    interactor.execute(DeckRequest.addToNew(card, name));
   }
 
   /** Replaces the planned copy count for the card. */

@@ -16,6 +16,7 @@ import ca.utoronto.csc207.ygo.usecase.collection.CollectionInteractor;
 import ca.utoronto.csc207.ygo.usecase.deck.DeckInteractor;
 import ca.utoronto.csc207.ygo.usecase.deck.DeckStore;
 import ca.utoronto.csc207.ygo.usecase.search.SearchInteractor;
+import ca.utoronto.csc207.ygo.view.AddToDeckDialog;
 import ca.utoronto.csc207.ygo.view.CatalogPanel;
 import ca.utoronto.csc207.ygo.view.CollectionPanel;
 import ca.utoronto.csc207.ygo.view.DeckPanel;
@@ -82,14 +83,14 @@ public final class Main {
             searchController,
             searchViewModel);
     CollectionPresenter collectionPresenter = new CollectionPresenter();
+    DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
     CollectionPanel collection =
         new CollectionPanel(
-            selection,
             new CollectionInteractor(
                 new JsonCollectionStore(dataDirectory.resolve("collection.json")),
                 collectionPresenter),
-            collectionPresenter);
-    final DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
+            collectionPresenter,
+            new AddToDeckDialog(deckController, deckViewModel, decks));
     catalog.connectCollectionAction(
         card -> {
           collection.addFromCatalog(card);

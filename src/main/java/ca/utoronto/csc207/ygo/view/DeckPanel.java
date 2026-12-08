@@ -46,7 +46,6 @@ public final class DeckPanel extends JPanel {
   private Deck displayedDraft;
   private boolean updatingSavedDecks;
 
-  /** Connects the deck editor to its controller and view model. */
   public DeckPanel(
       SelectedCardModel selection, DeckViewModel viewModel, DeckController controller) {
     super(new BorderLayout(8, 8));
@@ -181,6 +180,11 @@ public final class DeckPanel extends JPanel {
         == JOptionPane.YES_OPTION;
   }
 
+  public boolean hasUnsavedChangesFor(UUID deckId) {
+    Deck draft = viewModel.currentDraft().orElse(null);
+    return draft != null && draft.id().equals(deckId) && hasUnsavedChanges();
+  }
+
   private boolean hasUnsavedChanges() {
     Deck draft = viewModel.currentDraft().orElse(null);
     if (draft == null) {
@@ -213,7 +217,9 @@ public final class DeckPanel extends JPanel {
               renderSavedDecks();
               break;
             case "errorMessage":
-              viewModel.errorMessage().ifPresent(this::showError);
+              if (isShowing() || !isDisplayable()) {
+                viewModel.errorMessage().ifPresent(this::showError);
+              }
               break;
             default:
               break;

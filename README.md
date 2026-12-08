@@ -22,7 +22,7 @@ java -jar target/yugioh-deck-manager-0.1.0-SNAPSHOT.jar
 | Save and reopen decks | Xinchen Wei | I want to save a named deck and reopen it later. |
 
 - **Catalog.** Enter a card name and click **Search**. Select a result to see its details and image. An empty query shows a prompt, a query with no matches shows an empty list, and a network failure shows an error.
-- **Collection.** Select a catalog card and click **Add to Collection**. In **Collection**, use **Add**, **Set**, or **Remove** to change the owned count. The change appears after it saves. If saving fails, the previous count is kept.
+- **Collection.** Select a catalog card and click **Add to Collection**. In **Collection**, use **Set** or **Remove** to change the owned count. The change appears after it saves. If saving fails, the previous count is kept.
 - **Decks.** Select a catalog card and click **Add to Deck** to add it to the active deck or start a draft. Enter a name and click **Save**. Select the deck from **Saved decks** to reopen it. If saving fails, the draft stays open.
 
 ## Data model
