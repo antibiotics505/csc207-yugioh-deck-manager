@@ -42,6 +42,7 @@ public final class DeckPanel extends JPanel {
   private final JLabel status = new JLabel("No deck open");
   private final DeckTableModel tableModel = new DeckTableModel();
   private final JTable entries = new JTable(tableModel);
+  private JButton addButton;
   private Deck displayedDraft;
   private boolean updatingSavedDecks;
 
@@ -75,6 +76,8 @@ public final class DeckPanel extends JPanel {
     entryControls.add(quantity);
 
     JButton add = new JButton("Add");
+    addButton = add;
+    add.setEnabled(false);
     JButton set = new JButton("Set");
     JButton remove = new JButton("Remove");
     entryControls.add(add);
@@ -231,10 +234,12 @@ public final class DeckPanel extends JPanel {
     if (draft == null) {
       deckName.setText("");
       tableModel.setEntries(List.of());
-      status.setText("No deck open");
+      addButton.setEnabled(false);
+      status.setText("Create or open a deck first.");
       return;
     }
 
+    addButton.setEnabled(true);
     if (previous == null
         || !previous.id().equals(draft.id())
         || !previous.name().equals(draft.name())) {
