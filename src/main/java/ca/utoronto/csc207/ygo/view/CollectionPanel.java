@@ -32,6 +32,7 @@ public final class CollectionPanel extends JPanel {
   private final JButton add = new JButton("Add");
   private final JButton set = new JButton("Set");
   private final JButton remove = new JButton("Remove");
+  private final JButton addToDeck = new JButton("Add to Deck…");
   private final JLabel status = new JLabel(" ");
   private final List<CollectionEntry> rows = new ArrayList<>();
   private final DefaultTableModel tableModel =
@@ -44,9 +45,11 @@ public final class CollectionPanel extends JPanel {
   private final JTable entries = new JTable(tableModel);
   private boolean busy;
 
-  /** Connects the collection view to the shared selection and use case. */
   public CollectionPanel(
-      SelectedCardModel selection, CollectionInputBoundary input, CollectionPresenter presenter) {
+      SelectedCardModel selection,
+      CollectionInputBoundary input,
+      CollectionPresenter presenter,
+      AddToDeckDialog addToDeckDialog) {
     super(new BorderLayout(8, 8));
     this.selection = selection;
     this.input = input;
@@ -78,6 +81,13 @@ public final class CollectionPanel extends JPanel {
     set.addActionListener(
         event -> run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue())));
     remove.addActionListener(event -> run(CollectionRequest.remove(selectedRowId())));
+    addToDeck.addActionListener(
+        event -> {
+          int row = entries.getSelectedRow();
+          if (row >= 0 && addToDeckDialog.show(this, rows.get(row).card())) {
+            status.setText("Added one copy to the deck.");
+          }
+        });
     presenter.addListener(
         event ->
             SwingUtilities.invokeLater(
@@ -91,7 +101,10 @@ public final class CollectionPanel extends JPanel {
 
     add(controls, BorderLayout.NORTH);
     add(new JScrollPane(entries), BorderLayout.CENTER);
-    add(status, BorderLayout.SOUTH);
+    JPanel footer = new JPanel(new BorderLayout());
+    footer.add(status, BorderLayout.CENTER);
+    footer.add(addToDeck, BorderLayout.EAST);
+    add(footer, BorderLayout.SOUTH);
     run(CollectionRequest.load());
   }
 
@@ -146,6 +159,7 @@ public final class CollectionPanel extends JPanel {
     add.setEnabled(!busy && selection.selectedCard().isPresent());
     set.setEnabled(!busy && entries.getSelectedRow() >= 0);
     remove.setEnabled(!busy && entries.getSelectedRow() >= 0);
+    addToDeck.setEnabled(!busy && entries.getSelectedRow() >= 0);
   }
 
   private long selectedRowId() {

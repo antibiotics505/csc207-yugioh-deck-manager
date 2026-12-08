@@ -11,7 +11,6 @@ public class CollectionInteractor implements CollectionInputBoundary {
   private final CollectionStore store;
   private final CollectionOutputBoundary output;
 
-  /** Uses the given collection store and output boundary. */
   public CollectionInteractor(CollectionStore store, CollectionOutputBoundary output) {
     this.store = store;
     this.output = output;

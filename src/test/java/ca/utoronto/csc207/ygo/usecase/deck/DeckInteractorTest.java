@@ -169,6 +169,81 @@ class DeckInteractorTest {
     assertEquals(2, draft.totalCopies());
   }
 
+  @Test
+  void addToSavedIncrementsTheLatestStoredQuantityAndKeepsOtherDecks() {
+    Fixture fixture = new Fixture();
+    Deck target = deckWith(CARD, 2);
+    Deck other =
+        new Deck(UUID.randomUUID(), "Other", Map.of(CARD.id(), new DeckEntry(CARD, 4)));
+    fixture.store.decks.put(target.id(), target);
+    fixture.store.decks.put(other.id(), other);
+
+    fixture.interactor.execute(DeckRequest.addToSaved(CARD, target.id()));
+    fixture.interactor.execute(DeckRequest.addToSaved(CARD, target.id()));
+
+    assertEquals(4, fixture.store.decks.get(target.id()).entries().get(CARD.id()).quantity());
+    assertEquals(other, fixture.store.decks.get(other.id()));
+    assertEquals(DeckRequest.Action.ADD_TO_SAVED, fixture.output.result.action());
+    assertEquals(fixture.store.decks, fixture.output.result.savedDecks().orElseThrow());
+  }
+
+  @Test
+  void addToNewSavesOneCopyUnderTheTrimmedName() {
+    Fixture fixture = new Fixture();
+
+    fixture.interactor.execute(DeckRequest.addToNew(CARD, "  Collection Deck  "));
+
+    assertEquals(1, fixture.store.decks.size());
+    Deck saved = fixture.store.decks.values().iterator().next();
+    assertEquals("Collection Deck", saved.name());
+    assertEquals(1, saved.entries().get(CARD.id()).quantity());
+  }
+
+  @Test
+  void addToNewRejectsBlankName() {
+    Fixture fixture = new Fixture();
+
+    fixture.interactor.execute(DeckRequest.addToNew(CARD, "  "));
+
+    assertEquals("Deck name cannot be empty.", fixture.output.error);
+    assertTrue(fixture.store.decks.isEmpty());
+  }
+
+  @Test
+  void addToSavedRejectsMissingDeck() {
+    Fixture fixture = new Fixture();
+
+    fixture.interactor.execute(DeckRequest.addToSaved(CARD, UUID.randomUUID()));
+
+    assertEquals("The selected deck was not found.", fixture.output.error);
+    assertTrue(fixture.store.decks.isEmpty());
+  }
+
+  @Test
+  void addToSavedKeepsTheLastSavedDeckWhenWritingFails() {
+    Fixture fixture = new Fixture();
+    Deck target = deckWith(CARD, 2);
+    fixture.store.decks.put(target.id(), target);
+    fixture.store.failOnSave = true;
+
+    fixture.interactor.execute(DeckRequest.addToSaved(CARD, target.id()));
+
+    assertEquals("Simulated storage failure.", fixture.output.error);
+    assertEquals(Map.of(target.id(), target), fixture.store.decks);
+  }
+
+  @Test
+  void addToSavedRejectsACardAtTheQuantityLimit() {
+    Fixture fixture = new Fixture();
+    Deck target = deckWith(CARD, 999);
+    fixture.store.decks.put(target.id(), target);
+
+    fixture.interactor.execute(DeckRequest.addToSaved(CARD, target.id()));
+
+    assertEquals("A card cannot have more than 999 copies.", fixture.output.error);
+    assertEquals(Map.of(target.id(), target), fixture.store.decks);
+  }
+
   private static Deck deckWith(Card card, int quantity) {
     Map<Long, DeckEntry> entries = new LinkedHashMap<>();
     entries.put(card.id(), new DeckEntry(card, quantity));

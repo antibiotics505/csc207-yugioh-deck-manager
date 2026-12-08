@@ -3,6 +3,7 @@ package ca.utoronto.csc207.ygo.usecase.deck;
 import ca.utoronto.csc207.ygo.entity.Card;
 import ca.utoronto.csc207.ygo.entity.Deck;
 import ca.utoronto.csc207.ygo.entity.DeckEntry;
+import ca.utoronto.csc207.ygo.entity.Quantity;
 import ca.utoronto.csc207.ygo.usecase.DataAccessException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -10,12 +11,9 @@ import java.util.UUID;
 
 /** Edits deck drafts and saves named deck snapshots. */
 public final class DeckInteractor implements DeckInputBoundary {
-  private static final int MAX_CARD_QUANTITY = 999;
-
   private final DeckStore store;
   private final DeckOutputBoundary presenter;
 
-  /** Uses the given deck store and output boundary. */
   public DeckInteractor(DeckStore store, DeckOutputBoundary presenter) {
     this.store = store;
     this.presenter = presenter;
@@ -75,29 +73,20 @@ public final class DeckInteractor implements DeckInputBoundary {
             }
 
             int quantity = request.quantity();
-            if (quantity <= 0 || quantity > MAX_CARD_QUANTITY) {
+            if (quantity <= 0 || quantity > Quantity.MAX) {
               presenter.presentError("Quantity must be between 1 and 999.");
               break;
             }
 
-            DeckEntry existing = draft.entries().get(card.id());
-            long newQuantity = quantity;
-
-            if (existing != null) {
-              newQuantity += existing.quantity();
-            }
-
-            if (newQuantity > MAX_CARD_QUANTITY) {
-              presenter.presentError("A card cannot have more than 999 copies.");
-              break;
-            }
-
-            Deck updated = draft.withEntry(new DeckEntry(card, (int) newQuantity));
+            Deck updated = addCopies(draft, card, quantity);
 
             presenter.present(new DeckResult(DeckRequest.Action.ADD, updated, null));
             break;
           }
 
+        case ADD_TO_SAVED:
+          addToSavedDeck(request);
+          break;
         case SET:
           {
             Deck draft = requireDraft(request.draft());
@@ -109,7 +98,7 @@ public final class DeckInteractor implements DeckInputBoundary {
             }
 
             int quantity = request.quantity();
-            if (quantity <= 0 || quantity > MAX_CARD_QUANTITY) {
+            if (quantity <= 0 || quantity > Quantity.MAX) {
               presenter.presentError("Quantity must be between 1 and 999.");
               break;
             }
@@ -163,6 +152,45 @@ public final class DeckInteractor implements DeckInputBoundary {
     } catch (IllegalArgumentException e) {
       presenter.presentError(e.getMessage() == null ? "Invalid deck request." : e.getMessage());
     }
+  }
+
+  private void addToSavedDeck(DeckRequest request) throws DataAccessException {
+    if (request.card() == null) {
+      throw new IllegalArgumentException("Choose a card to add.");
+    }
+
+    UUID deckId = request.deckId();
+    if (deckId == null && (request.name() == null || request.name().isBlank())) {
+      throw new IllegalArgumentException("Deck name cannot be empty.");
+    }
+
+    Map<UUID, Deck> savedDecks = new LinkedHashMap<>(store.loadAll());
+    Deck target;
+    if (deckId == null) {
+      target = new Deck(UUID.randomUUID(), request.name(), Map.of());
+    } else {
+      target = savedDecks.get(deckId);
+      if (target == null) {
+        throw new IllegalArgumentException("The selected deck was not found.");
+      }
+    }
+
+    Deck updated = addCopies(target, request.card(), 1);
+    savedDecks.put(updated.id(), updated);
+    store.saveAll(savedDecks);
+    presenter.present(new DeckResult(DeckRequest.Action.ADD_TO_SAVED, updated, savedDecks));
+  }
+
+  private Deck addCopies(Deck deck, Card card, int copies) {
+    DeckEntry existing = deck.entries().get(card.id());
+    int quantity = copies;
+    if (existing != null) {
+      quantity += existing.quantity();
+    }
+    if (quantity > Quantity.MAX) {
+      throw new IllegalArgumentException("A card cannot have more than 999 copies.");
+    }
+    return deck.withEntry(new DeckEntry(card, quantity));
   }
 
   private Deck requireDraft(Deck draft) {

@@ -12,6 +12,7 @@ public final class DeckRequest {
     OPEN,
     CREATE,
     ADD,
+    ADD_TO_SAVED,
     SET,
     REMOVE,
     SAVE
@@ -56,6 +57,14 @@ public final class DeckRequest {
     return new DeckRequest(Action.ADD, draft, null, card, 0, quantity, null);
   }
 
+  public static DeckRequest addToSaved(Card card, UUID deckId) {
+    return new DeckRequest(Action.ADD_TO_SAVED, null, deckId, card, 0, 0, null);
+  }
+
+  public static DeckRequest addToNew(Card card, String name) {
+    return new DeckRequest(Action.ADD_TO_SAVED, null, null, card, 0, 0, name);
+  }
+
   /** Requests replacing the planned quantity of a card. */
   public static DeckRequest set(Deck draft, long cardId, int quantity) {
     return new DeckRequest(Action.SET, draft, null, null, cardId, quantity, null);
@@ -71,7 +80,6 @@ public final class DeckRequest {
     return new DeckRequest(Action.SAVE, draft, null, null, 0, 0, name);
   }
 
-  /** Returns the requested deck operation. */
   public Action action() {
     return action;
   }

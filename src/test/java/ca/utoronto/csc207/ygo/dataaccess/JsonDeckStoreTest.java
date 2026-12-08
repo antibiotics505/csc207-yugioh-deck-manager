@@ -51,6 +51,40 @@ class JsonDeckStoreTest {
   }
 
   @Test
+  void existingDeckIdIsPreservedWhenLibraryIsSavedAgain() throws Exception {
+    Path file = tempDir.resolve("decks.json");
+    UUID existingId = UUID.fromString("f38bce31-8c49-4bf5-9e26-7509b679d130");
+    Files.writeString(
+        file,
+        "{\"schemaVersion\":1,\"decks\":[{\"id\":\""
+            + existingId
+            + "\",\"name\":\"Existing deck\",\"entries\":[]}]}",
+        StandardCharsets.UTF_8);
+
+    JsonDeckStore store = new JsonDeckStore(file);
+    Map<UUID, Deck> decks = store.loadAll();
+    UUID newId = UUID.randomUUID();
+    decks.put(newId, new Deck(newId, "New deck", Map.of()));
+    store.saveAll(decks);
+
+    Map<UUID, Deck> reloaded = new JsonDeckStore(file).loadAll();
+    assertEquals("Existing deck", reloaded.get(existingId).name());
+    assertEquals("New deck", reloaded.get(newId).name());
+  }
+
+  @Test
+  void legacyBase64IdReportsDataAccessFailure() throws Exception {
+    Path file = tempDir.resolve("decks.json");
+    Files.writeString(
+        file,
+        "{\"schemaVersion\":1,\"decks\":[{\"id\":\"AAECAwQFBgcICQoLDA0ODw\","
+            + "\"name\":\"Legacy deck\",\"entries\":[]}]}",
+        StandardCharsets.UTF_8);
+
+    assertThrows(DataAccessException.class, () -> new JsonDeckStore(file).loadAll());
+  }
+
+  @Test
   void malformedFileReportsDataAccessFailure() throws Exception {
     Path file = tempDir.resolve("decks.json");
     Files.writeString(file, "{not-json", StandardCharsets.UTF_8);
