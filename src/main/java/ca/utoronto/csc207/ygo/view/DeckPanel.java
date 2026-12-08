@@ -35,6 +35,7 @@ public final class DeckPanel extends JPanel {
   private final DeckController controller;
 
   private final JComboBox<DeckOption> savedDecks = new JComboBox<>();
+  private final JButton deleteDeck = new JButton("Delete Deck");
   private final JTextField deckName = new JTextField(18);
   private final JSpinner quantity =
       new JSpinner(new SpinnerNumberModel(1, Quantity.MIN, Quantity.MAX, 1));
@@ -52,6 +53,9 @@ public final class DeckPanel extends JPanel {
     JPanel deckControls = new JPanel(new FlowLayout(FlowLayout.LEADING));
     deckControls.add(new JLabel("Saved decks"));
     deckControls.add(savedDecks);
+    deleteDeck.setEnabled(false);
+    deckControls.add(deleteDeck);
+    deleteDeck.addActionListener(event -> deleteOpenDeck());
 
     JButton newDeck = new JButton("New");
     deckControls.add(newDeck);
@@ -167,6 +171,42 @@ public final class DeckPanel extends JPanel {
     controller.listDecks();
   }
 
+  private void deleteOpenDeck() {
+    Deck saved =
+        viewModel.currentDraft().map(Deck::id).map(viewModel.savedDecks()::get).orElse(null);
+    if (saved == null) {
+      return;
+    }
+
+    String warning = "Permanently delete the saved deck \"" + saved.name() + "\"?";
+    if (hasUnsavedChanges()) {
+      warning += "\nUnsaved changes to this deck will also be discarded.";
+    }
+    Object[] options = {"Delete Deck", "Cancel"};
+    int response =
+        JOptionPane.showOptionDialog(
+            this,
+            warning,
+            "Delete Saved Deck",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.WARNING_MESSAGE,
+            null,
+            options,
+            options[1]);
+    if (response == 0) {
+      controller.deleteDeck(saved.id());
+    }
+  }
+
+  private void updateDeleteButton() {
+    deleteDeck.setEnabled(
+        viewModel
+            .currentDraft()
+            .map(Deck::id)
+            .filter(viewModel.savedDecks()::containsKey)
+            .isPresent());
+  }
+
   /** Asks whether unsaved changes may be discarded. */
   public boolean confirmDiscard() {
     if (!hasUnsavedChanges()) {
@@ -232,8 +272,9 @@ public final class DeckPanel extends JPanel {
 
   private void renderDraft() {
     Deck draft = viewModel.currentDraft().orElse(null);
-    Deck previous = displayedDraft;
+    final Deck previous = displayedDraft;
     displayedDraft = draft;
+    updateDeleteButton();
     if (draft == null) {
       deckName.setText("");
       tableModel.setEntries(List.of());
@@ -251,6 +292,7 @@ public final class DeckPanel extends JPanel {
   }
 
   private void renderSavedDecks() {
+    updateDeleteButton();
     UUID previouslySelected = null;
     DeckOption selected = (DeckOption) savedDecks.getSelectedItem();
     if (selected != null) {

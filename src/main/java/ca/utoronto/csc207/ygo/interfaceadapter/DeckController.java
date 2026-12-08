@@ -23,6 +23,11 @@ public final class DeckController {
     interactor.execute(DeckRequest.open(deckId));
   }
 
+  /** Deletes the saved deck with the given ID. */
+  public void deleteDeck(UUID deckId) {
+    interactor.execute(DeckRequest.delete(deckId));
+  }
+
   /** Starts an empty deck draft. */
   public void createDeck() {
     interactor.execute(DeckRequest.create());
