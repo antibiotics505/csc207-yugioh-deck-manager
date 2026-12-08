@@ -16,4 +16,9 @@ public final class SearchController {
   public void search(String query) {
     input.execute(new SearchRequest(query));
   }
+
+  /** Passes the name field and the attribute and monster type filters to the search use case. */
+  public void search(String query, String attribute, String race) {
+    input.execute(new SearchRequest(query, attribute, race));
+  }
 }

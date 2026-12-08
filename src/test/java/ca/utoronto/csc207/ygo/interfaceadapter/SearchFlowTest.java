@@ -22,7 +22,7 @@ class SearchFlowTest {
     SearchController controller =
         new SearchController(
             new SearchInteractor(
-                (query, limit) -> {
+                (query, attribute, race, limit) -> {
                   if ("Sample".equals(query)) {
                     return new SearchResult(List.of(card), false);
                   }
@@ -46,11 +46,50 @@ class SearchFlowTest {
     SearchController controller =
         new SearchController(
             new SearchInteractor(
-                (query, limit) -> new SearchResult(List.of(), false), new SearchPresenter(model)));
+                (query, attribute, race, limit) -> new SearchResult(List.of(), false),
+                new SearchPresenter(model)));
 
     controller.search("Unknown");
 
     assertTrue(model.state().cards().isEmpty());
     assertEquals("No matching cards.", model.state().status());
+  }
+
+  @Test
+  void passesFiltersFromTheControllerWithoutAName() {
+    Card card = new Card(2, "Sample Dragon", "Effect Monster", "", null, null, null);
+    SearchViewModel model = new SearchViewModel();
+    List<String> calls = new ArrayList<>();
+    SearchController controller =
+        new SearchController(
+            new SearchInteractor(
+                (query, attribute, race, limit) -> {
+                  calls.add(query + "|" + attribute + "|" + race + "|" + limit);
+                  return new SearchResult(List.of(card), false);
+                },
+                new SearchPresenter(model)));
+
+    controller.search("", "LIGHT", "Dragon");
+
+    assertEquals(List.of("|LIGHT|Dragon|25"), calls);
+    assertEquals(List.of(card), model.state().cards());
+    assertEquals("1 match(es). Select a card.", model.state().status());
+  }
+
+  @Test
+  void rejectsEmptyNameAndFiltersFromTheController() {
+    SearchViewModel model = new SearchViewModel();
+    SearchController controller =
+        new SearchController(
+            new SearchInteractor(
+                (query, attribute, race, limit) -> {
+                  throw new AssertionError("Empty criteria should not reach the catalog");
+                },
+                new SearchPresenter(model)));
+
+    controller.search("  ", "", "");
+
+    assertTrue(model.state().cards().isEmpty());
+    assertEquals("Enter a card name.", model.state().status());
   }
 }

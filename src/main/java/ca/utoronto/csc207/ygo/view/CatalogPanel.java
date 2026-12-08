@@ -13,6 +13,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Locale;
 import java.util.OptionalInt;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
@@ -20,6 +21,7 @@ import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -33,7 +35,42 @@ import javax.swing.SwingWorker;
 
 /** Displays card searches, details and shortcuts to the other tabs. */
 public final class CatalogPanel extends JPanel {
+  private static final String ANY = "Any";
+  private static final String[] ATTRIBUTES = {
+    ANY, "Dark", "Divine", "Earth", "Fire", "Light", "Water", "Wind"
+  };
+  private static final String[] MONSTER_TYPES = {
+    ANY,
+    "Aqua",
+    "Beast",
+    "Beast-Warrior",
+    "Creator-God",
+    "Cyberse",
+    "Dinosaur",
+    "Divine-Beast",
+    "Dragon",
+    "Fairy",
+    "Fiend",
+    "Fish",
+    "Insect",
+    "Machine",
+    "Plant",
+    "Psychic",
+    "Pyro",
+    "Reptile",
+    "Rock",
+    "Sea Serpent",
+    "Spellcaster",
+    "Thunder",
+    "Warrior",
+    "Winged Beast",
+    "Wyrm",
+    "Zombie"
+  };
+
   private final JTextField query = new JTextField();
+  private final JComboBox<String> attributeFilter = new JComboBox<>(ATTRIBUTES);
+  private final JComboBox<String> monsterTypeFilter = new JComboBox<>(MONSTER_TYPES);
   private final JButton search = new JButton("Search");
   private final JButton addToCollection = new JButton("Add to Collection");
   private final JButton addToDeck = new JButton("Add to Deck");
@@ -61,7 +98,17 @@ public final class CatalogPanel extends JPanel {
     queryLabel.setLabelFor(query);
     searchBar.add(queryLabel, BorderLayout.WEST);
     searchBar.add(query, BorderLayout.CENTER);
-    searchBar.add(search, BorderLayout.EAST);
+    JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEADING, 6, 0));
+    JLabel attributeLabel = new JLabel("Attribute");
+    attributeLabel.setLabelFor(attributeFilter);
+    filters.add(attributeLabel);
+    filters.add(attributeFilter);
+    JLabel monsterTypeLabel = new JLabel("Monster type");
+    monsterTypeLabel.setLabelFor(monsterTypeFilter);
+    filters.add(monsterTypeLabel);
+    filters.add(monsterTypeFilter);
+    filters.add(search);
+    searchBar.add(filters, BorderLayout.EAST);
     add(searchBar, BorderLayout.NORTH);
 
     JList<Card> results = new JList<>(cards);
@@ -130,12 +177,14 @@ public final class CatalogPanel extends JPanel {
     search.addActionListener(
         event -> {
           String rawQuery = query.getText();
+          String attribute = selectedFilter(attributeFilter).toUpperCase(Locale.ROOT);
+          String race = selectedFilter(monsterTypeFilter);
           search.setEnabled(false);
           status.setText("Searching YGOPRODeck…");
           new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-              controller.search(rawQuery);
+              controller.search(rawQuery, attribute, race);
               return null;
             }
 
@@ -155,6 +204,11 @@ public final class CatalogPanel extends JPanel {
           }.execute();
         });
     query.addActionListener(event -> search.doClick());
+  }
+
+  private static String selectedFilter(JComboBox<String> filter) {
+    Object selected = filter.getSelectedItem();
+    return selected == null || ANY.equals(selected) ? "" : selected.toString();
   }
 
   private void render(List<Card> result, String message) {
