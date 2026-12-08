@@ -26,11 +26,10 @@ public final class YgoProDeckCatalog implements CardCatalog {
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
   @Override
-  public SearchResult search(String query, int limit) throws DataAccessException {
-    String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
-    URI uri = URI.create(ENDPOINT + "?fname=" + encodedQuery + "&num=" + limit + "&offset=0");
+  public SearchResult search(String name, String attribute, String race, int limit)
+      throws DataAccessException {
     HttpRequest request =
-        HttpRequest.newBuilder(uri)
+        HttpRequest.newBuilder(searchUri(name, attribute, race, limit))
             .timeout(Duration.ofSeconds(10))
             .header("Accept", "application/json")
             .GET()
@@ -42,6 +41,25 @@ public final class YgoProDeckCatalog implements CardCatalog {
       throw new DataAccessException("Card search was interrupted.", exception);
     } catch (IOException | JSONException | IllegalArgumentException exception) {
       throw new DataAccessException("Could not read the catalog response.", exception);
+    }
+  }
+
+  /** Builds the request URI, omitting blank criteria and encoding the rest. */
+  static URI searchUri(String name, String attribute, String race, int limit) {
+    StringBuilder uri = new StringBuilder(ENDPOINT).append('?');
+    appendParameter(uri, "fname", name);
+    appendParameter(uri, "attribute", attribute);
+    appendParameter(uri, "race", race);
+    uri.append("num=").append(limit).append("&offset=0");
+    return URI.create(uri.toString());
+  }
+
+  private static void appendParameter(StringBuilder uri, String key, String value) {
+    if (value != null && !value.isBlank()) {
+      uri.append(key)
+          .append('=')
+          .append(URLEncoder.encode(value, StandardCharsets.UTF_8))
+          .append('&');
     }
   }
 
