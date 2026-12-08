@@ -6,29 +6,29 @@ public final class SearchRequest {
   private final String attribute;
   private final String race;
 
-  /** Stores the unprocessed name field with no attribute or monster type filter. */
+  /** Creates a name-only search. */
   public SearchRequest(String query) {
     this(query, "", "");
   }
 
-  /** Stores the unprocessed name field and the attribute and monster type (race) filters. */
+  /** Creates a search with optional filters. */
   public SearchRequest(String query, String attribute, String race) {
     this.query = query;
     this.attribute = attribute;
     this.race = race;
   }
 
-  /** Returns the name entered by the user. */
+  /** Returns the search text. */
   public String query() {
     return query;
   }
 
-  /** Returns the selected attribute, or blank for any attribute. */
+  /** Blank means any attribute. */
   public String attribute() {
     return attribute;
   }
 
-  /** Returns the selected monster type (API race), or blank for any type. */
+  /** Blank means any monster type (API race). */
   public String race() {
     return race;
   }

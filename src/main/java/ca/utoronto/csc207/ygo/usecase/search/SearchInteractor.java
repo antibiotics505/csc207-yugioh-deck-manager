@@ -2,14 +2,14 @@ package ca.utoronto.csc207.ygo.usecase.search;
 
 import ca.utoronto.csc207.ygo.usecase.DataAccessException;
 
-/** Validates search criteria and retrieves catalog results. */
+/** Runs a card search. */
 public final class SearchInteractor implements SearchInputBoundary {
   private static final int RESULT_LIMIT = 25;
 
   private final CardCatalog catalog;
   private final SearchOutputBoundary output;
 
-  /** Uses the given catalog and reports outcomes to the output boundary. */
+  /** Uses the given catalog and output. */
   public SearchInteractor(CardCatalog catalog, SearchOutputBoundary output) {
     this.catalog = catalog;
     this.output = output;
