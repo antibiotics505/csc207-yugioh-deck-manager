@@ -4,7 +4,6 @@ import ca.utoronto.csc207.ygo.entity.Card;
 import ca.utoronto.csc207.ygo.entity.CollectionEntry;
 import ca.utoronto.csc207.ygo.entity.Quantity;
 import ca.utoronto.csc207.ygo.interfaceadapter.CollectionPresenter;
-import ca.utoronto.csc207.ygo.interfaceadapter.SelectedCardModel;
 import ca.utoronto.csc207.ygo.usecase.collection.CollectionInputBoundary;
 import ca.utoronto.csc207.ygo.usecase.collection.CollectionRequest;
 import ca.utoronto.csc207.ygo.usecase.collection.CollectionResult;
@@ -27,9 +26,7 @@ import javax.swing.table.DefaultTableModel;
 
 /** Displays owned cards and routes edits to the collection use case. */
 public final class CollectionPanel extends JPanel {
-  private final SelectedCardModel selection;
   private final CollectionInputBoundary input;
-  private final JButton add = new JButton("Add");
   private final JButton set = new JButton("Set");
   private final JButton remove = new JButton("Remove");
   private final JButton addToDeck = new JButton("Add to Deck…");
@@ -46,38 +43,22 @@ public final class CollectionPanel extends JPanel {
   private boolean busy;
 
   public CollectionPanel(
-      SelectedCardModel selection,
       CollectionInputBoundary input,
       CollectionPresenter presenter,
       AddToDeckDialog addToDeckDialog) {
     super(new BorderLayout(8, 8));
-    this.selection = selection;
     this.input = input;
     JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING));
-    JLabel selected = new JLabel(selectionText());
-    selection.addSelectionListener(
-        event -> {
-          selected.setText(selectionText());
-          updateButtons();
-        });
-    controls.add(selected);
     JSpinner quantity = new JSpinner(new SpinnerNumberModel(1, Quantity.MIN, Quantity.MAX, 1));
     JLabel quantityLabel = new JLabel("Quantity");
     quantityLabel.setLabelFor(quantity);
     controls.add(quantityLabel);
     controls.add(quantity);
-    controls.add(add);
     controls.add(set);
     controls.add(remove);
     entries.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     entries.getSelectionModel().addListSelectionListener(event -> updateButtons());
 
-    add.addActionListener(
-        event ->
-            selection
-                .selectedCard()
-                .ifPresent(
-                    card -> run(CollectionRequest.add(card, (Integer) quantity.getValue()))));
     set.addActionListener(
         event -> run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue())));
     remove.addActionListener(event -> run(CollectionRequest.remove(selectedRowId())));
@@ -156,7 +137,6 @@ public final class CollectionPanel extends JPanel {
   }
 
   private void updateButtons() {
-    add.setEnabled(!busy && selection.selectedCard().isPresent());
     set.setEnabled(!busy && entries.getSelectedRow() >= 0);
     remove.setEnabled(!busy && entries.getSelectedRow() >= 0);
     addToDeck.setEnabled(!busy && entries.getSelectedRow() >= 0);
@@ -164,9 +144,5 @@ public final class CollectionPanel extends JPanel {
 
   private long selectedRowId() {
     return rows.get(entries.getSelectedRow()).card().id();
-  }
-
-  private String selectionText() {
-    return selection.selectedCard().map(Card::name).orElse("No catalog card selected");
   }
 }

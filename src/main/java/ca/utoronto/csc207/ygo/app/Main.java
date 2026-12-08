@@ -86,7 +86,6 @@ public final class Main {
     DeckPanel decks = new DeckPanel(selection, deckViewModel, deckController);
     CollectionPanel collection =
         new CollectionPanel(
-            selection,
             new CollectionInteractor(
                 new JsonCollectionStore(dataDirectory.resolve("collection.json")),
                 collectionPresenter),
