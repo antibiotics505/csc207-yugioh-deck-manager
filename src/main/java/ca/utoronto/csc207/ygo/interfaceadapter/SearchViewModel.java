@@ -8,7 +8,7 @@ import java.util.List;
 /** Holds the search results and status displayed by the catalog. */
 public final class SearchViewModel {
   private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
-  private volatile State state = new State(List.of(), "Enter a card name to search.");
+  private volatile State state = new State(List.of(), "Enter a card name or select a filter to search.");
 
   void publish(State next) {
     State previous = state;

@@ -21,7 +21,7 @@ public final class SearchInteractor implements SearchInputBoundary {
     String attribute = clean(request.attribute());
     String race = clean(request.race());
     if (query.isEmpty() && attribute.isEmpty() && race.isEmpty()) {
-      output.presentError("Enter a card name.");
+      output.presentError("Enter a card name or select a filter.");
       return;
     }
 
