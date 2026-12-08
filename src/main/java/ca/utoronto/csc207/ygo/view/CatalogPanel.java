@@ -33,7 +33,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 
-/** Displays card searches, details and shortcuts to the other tabs. */
+/** Search and card details. */
 public final class CatalogPanel extends JPanel {
   private static final String ANY = "Any";
   private static final String[] ATTRIBUTES = {
@@ -83,7 +83,7 @@ public final class CatalogPanel extends JPanel {
   private SwingWorker<BufferedImage, Void> imageRequest;
   private BufferedImage currentImage;
 
-  /** Uses the shared selection, image loader and search adapters. */
+  /** Uses the shared card selection. */
   public CatalogPanel(
       SelectedCardModel selection,
       CardImageLoader images,
@@ -162,7 +162,7 @@ public final class CatalogPanel extends JPanel {
         });
   }
 
-  /** Connects the collection shortcut for the currently selected catalog card. */
+  /** Wires Add to Collection. */
   public void connectCollectionAction(Consumer<Card> collectionAction) {
     addToCollection.addActionListener(
         event -> selection.selectedCard().ifPresent(collectionAction));

@@ -14,13 +14,13 @@ import java.nio.file.Path;
 import java.time.Duration;
 import javax.imageio.ImageIO;
 
-/** Downloads card thumbnails and reuses saved copies. */
+/** Caches card thumbnails on disk. */
 public final class CardImages implements CardImageLoader {
   private final Path directory;
   private final HttpClient client =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
-  /** Uses the supplied directory as the thumbnail cache. */
+  /** Sets the cache directory. */
   public CardImages(Path directory) {
     this.directory = directory;
   }
