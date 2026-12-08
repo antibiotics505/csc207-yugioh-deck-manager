@@ -44,7 +44,6 @@ public final class YgoProDeckCatalog implements CardCatalog {
     }
   }
 
-  /** Builds the request URI, omitting blank criteria and encoding the rest. */
   static URI searchUri(String name, String attribute, String race, int limit) {
     StringBuilder uri = new StringBuilder(ENDPOINT).append('?');
     appendParameter(uri, "fname", name);

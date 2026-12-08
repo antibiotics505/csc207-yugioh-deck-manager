@@ -91,14 +91,10 @@ public final class Main {
                 collectionPresenter),
             collectionPresenter,
             new AddToDeckDialog(deckController, deckViewModel, decks));
-    catalog.connectCardActions(
+    catalog.connectCollectionAction(
         card -> {
           collection.addFromCatalog(card);
           tabs.setSelectedComponent(collection);
-        },
-        card -> {
-          tabs.setSelectedComponent(decks);
-          decks.addFromCatalog(card);
         });
     tabs.addTab("Catalog", catalog);
     tabs.addTab("Collection", collection);

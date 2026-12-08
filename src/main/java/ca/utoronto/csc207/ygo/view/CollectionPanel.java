@@ -9,6 +9,7 @@ import ca.utoronto.csc207.ygo.usecase.collection.CollectionRequest;
 import ca.utoronto.csc207.ygo.usecase.collection.CollectionResult;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -60,7 +61,12 @@ public final class CollectionPanel extends JPanel {
     entries.getSelectionModel().addListSelectionListener(event -> updateButtons());
 
     set.addActionListener(
-        event -> run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue())));
+        event -> {
+          if (!commitQuantityEdit(quantity)) {
+            return;
+          }
+          run(CollectionRequest.set(selectedRowId(), (Integer) quantity.getValue()));
+        });
     remove.addActionListener(event -> run(CollectionRequest.remove(selectedRowId())));
     addToDeck.addActionListener(
         event -> {
@@ -145,4 +151,15 @@ public final class CollectionPanel extends JPanel {
   private long selectedRowId() {
     return rows.get(entries.getSelectedRow()).card().id();
   }
-}
+
+  private boolean commitQuantityEdit(JSpinner quantity) {
+    try {
+      quantity.commitEdit();
+      return true;
+    } catch (ParseException exception) {
+      status.setText(
+          "Enter a whole number between " + Quantity.MIN + " and " + Quantity.MAX + ".");
+      quantity.requestFocusInWindow();
+      return false;
+    }
+  }

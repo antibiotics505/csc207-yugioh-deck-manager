@@ -33,7 +33,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 
-/** Displays card searches, details and shortcuts to the other tabs. */
+/** Search and card details. */
 public final class CatalogPanel extends JPanel {
   private static final String ANY = "Any";
   private static final String[] ATTRIBUTES = {
@@ -73,7 +73,6 @@ public final class CatalogPanel extends JPanel {
   private final JComboBox<String> monsterTypeFilter = new JComboBox<>(MONSTER_TYPES);
   private final JButton search = new JButton("Search");
   private final JButton addToCollection = new JButton("Add to Collection");
-  private final JButton addToDeck = new JButton("Add to Deck");
   private final DefaultListModel<Card> cards = new DefaultListModel<>();
   private final JLabel image = new JLabel("", JLabel.CENTER);
   private final JTextArea details = new JTextArea();
@@ -84,7 +83,7 @@ public final class CatalogPanel extends JPanel {
   private SwingWorker<BufferedImage, Void> imageRequest;
   private BufferedImage currentImage;
 
-  /** Uses the shared selection, image loader and search adapters. */
+  /** Uses the shared card selection. */
   public CatalogPanel(
       SelectedCardModel selection,
       CardImageLoader images,
@@ -123,7 +122,6 @@ public final class CatalogPanel extends JPanel {
             Card card = results.getSelectedValue();
             selection.setSelectedCard(card);
             addToCollection.setEnabled(card != null);
-            addToDeck.setEnabled(card != null);
             details.setText(card == null ? "" : cardDetails(card));
             details.setCaretPosition(0);
             showImage(card);
@@ -149,9 +147,7 @@ public final class CatalogPanel extends JPanel {
     add(split, BorderLayout.CENTER);
     JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING, 6, 0));
     addToCollection.setEnabled(false);
-    addToDeck.setEnabled(false);
     actions.add(addToCollection);
-    actions.add(addToDeck);
     JPanel footer = new JPanel(new BorderLayout(8, 0));
     footer.add(status, BorderLayout.CENTER);
     footer.add(actions, BorderLayout.EAST);
@@ -166,11 +162,10 @@ public final class CatalogPanel extends JPanel {
         });
   }
 
-  /** Connects shortcuts for the currently selected catalog card. */
-  public void connectCardActions(Consumer<Card> collectionAction, Consumer<Card> deckAction) {
+  /** Wires Add to Collection. */
+  public void connectCollectionAction(Consumer<Card> collectionAction) {
     addToCollection.addActionListener(
         event -> selection.selectedCard().ifPresent(collectionAction));
-    addToDeck.addActionListener(event -> selection.selectedCard().ifPresent(deckAction));
   }
 
   private void connectSearch(SearchController controller) {
