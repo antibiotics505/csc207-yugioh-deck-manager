@@ -15,6 +15,7 @@ public final class DeckRequest {
     ADD_TO_SAVED,
     SET,
     REMOVE,
+    DELETE,
     SAVE
   }
 
@@ -45,6 +46,11 @@ public final class DeckRequest {
   /** Requests a saved deck by ID. */
   public static DeckRequest open(UUID deckId) {
     return new DeckRequest(Action.OPEN, null, deckId, null, 0, 0, null);
+  }
+
+  /** Requests deletion of a saved deck by ID. */
+  public static DeckRequest delete(UUID deckId) {
+    return new DeckRequest(Action.DELETE, null, deckId, null, 0, 0, null);
   }
 
   /** Requests a new empty draft. */
@@ -89,7 +95,7 @@ public final class DeckRequest {
     return draft;
   }
 
-  /** Returns the saved deck ID for an open request. */
+  /** Returns the saved deck ID for an open or delete request. */
   public UUID deckId() {
     return deckId;
   }

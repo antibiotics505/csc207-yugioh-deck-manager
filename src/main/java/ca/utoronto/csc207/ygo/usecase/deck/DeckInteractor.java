@@ -124,6 +124,10 @@ public final class DeckInteractor implements DeckInputBoundary {
             break;
           }
 
+        case DELETE:
+          deleteDeck(request.deckId());
+          break;
+
         case SAVE:
           {
             Deck draft = requireDraft(request.draft());
@@ -191,6 +195,22 @@ public final class DeckInteractor implements DeckInputBoundary {
       throw new IllegalArgumentException("A card cannot have more than 999 copies.");
     }
     return deck.withEntry(new DeckEntry(card, quantity));
+  }
+
+  private void deleteDeck(UUID deckId) throws DataAccessException {
+    if (deckId == null) {
+      presenter.presentError("Choose a saved deck to delete.");
+      return;
+    }
+
+    Map<UUID, Deck> savedDecks = new LinkedHashMap<>(store.loadAll());
+    if (savedDecks.remove(deckId) == null) {
+      presenter.presentError("The selected deck was not found.");
+      return;
+    }
+
+    store.saveAll(savedDecks);
+    presenter.present(DeckResult.deleted(deckId, savedDecks));
   }
 
   private Deck requireDraft(Deck draft) {

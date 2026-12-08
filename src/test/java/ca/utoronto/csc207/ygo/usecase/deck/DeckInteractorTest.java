@@ -244,6 +244,31 @@ class DeckInteractorTest {
     assertEquals(Map.of(target.id(), target), fixture.store.decks);
   }
 
+  @Test
+  void deleteMissingDeckReportsErrorWithoutChangingOtherDecks() {
+    Fixture fixture = new Fixture();
+    Deck other = deckWith(CARD, 1);
+    fixture.store.decks.put(other.id(), other);
+
+    fixture.interactor.execute(DeckRequest.delete(UUID.randomUUID()));
+
+    assertEquals("The selected deck was not found.", fixture.output.error);
+    assertEquals(Map.of(other.id(), other), fixture.store.decks);
+  }
+
+  @Test
+  void deleteWriteFailureReportsErrorAndKeepsTheSavedDeck() {
+    Fixture fixture = new Fixture();
+    Deck deck = deckWith(CARD, 2);
+    fixture.store.decks.put(deck.id(), deck);
+    fixture.store.failOnSave = true;
+
+    fixture.interactor.execute(DeckRequest.delete(deck.id()));
+
+    assertEquals("Simulated storage failure.", fixture.output.error);
+    assertEquals(Map.of(deck.id(), deck), fixture.store.decks);
+  }
+
   private static Deck deckWith(Card card, int quantity) {
     Map<Long, DeckEntry> entries = new LinkedHashMap<>();
     entries.put(card.id(), new DeckEntry(card, quantity));
